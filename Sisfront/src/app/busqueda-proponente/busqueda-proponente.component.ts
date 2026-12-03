@@ -24,6 +24,8 @@ export class BusquedaProponenteComponent implements OnInit {
   searchTextDni: string = '';
   searchTextNombre: string = '';
   searchTextApellido: string = '';
+  page: number = 1;
+  noOfRows: number = 10;
 
   constructor(private proyectoService: ProyectoService) { }
 
@@ -65,6 +67,7 @@ export class BusquedaProponenteComponent implements OnInit {
   }
 
   filtrarProyectos(): void {
+    this.page = 1; // Reinicia a la página 1 al filtrar
     if (!this.searchTextDni && !this.searchTextNombre && !this.searchTextApellido) {
       this.proponentesProyectosFiltrados = this.proponentesProyectos;
     } else {
@@ -79,5 +82,27 @@ export class BusquedaProponenteComponent implements OnInit {
           (dniBusqueda && nombreProponente.includes(dniBusqueda));
       });
     }
+  }
+
+  getStartIndex(currentPage: number, lastPage: number): string {
+    if (!this.proponentesProyectosFiltrados || this.proponentesProyectosFiltrados.length === 0) {
+      return '0';
+    }
+    let firstIndex = 1;
+    if ((currentPage !== lastPage) || (currentPage > 0 && lastPage > 0)) {
+      firstIndex = (Number(this.noOfRows) * (Number(currentPage) - 1) + 1);
+    }
+    return firstIndex.toString();
+  }
+
+  getLastIndex(currentPage: number, lastPage: number): string {
+    if (!this.proponentesProyectosFiltrados || this.proponentesProyectosFiltrados.length === 0) {
+      return '0';
+    }
+    let lastIndex = (Number(this.noOfRows) * Number(currentPage));
+    if (lastIndex > this.proponentesProyectosFiltrados.length) {
+      lastIndex = this.proponentesProyectosFiltrados.length;
+    }
+    return lastIndex.toString();
   }
 }
