@@ -11,10 +11,11 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -74,10 +75,10 @@ public class RAGService {
         }
 
         String context = relevantProyectos.stream()
-                .map(p -> "Proyecto: " + p.getXnombreProyecto() + 
-                          ", Resumen: " + (p.getXresumen() != null ? p.getXresumen() : "No disponible.") +
-                          ", Corte: " + (p.getCortefk() != null ? p.getCortefk().getXnombre() : "No asignado.") +
-                          ", Peso: " + p.getNpeso())
+                .map(p -> "Proyecto: " + p.getXnombreProyecto() +
+                        ", Resumen: " + (p.getXresumen() != null ? p.getXresumen() : "No disponible.") +
+                        ", Corte: " + (p.getCortefk() != null ? p.getCortefk().getXnombre() : "No asignado.") +
+                        ", Peso: " + p.getNpeso())
                 .collect(Collectors.joining("\n---\n"));
 
         String prompt = "Responde la pregunta del usuario basándote únicamente en el siguiente contexto. " +
@@ -90,18 +91,20 @@ public class RAGService {
 
     private String callGeminiAPI(String prompt) {
         if (apiKey == null || apiKey.trim().isEmpty()) {
-            String errorMsg = "ERROR CRÍTICO: La API Key de Gemini está vacía. Verifica que la variable GEMINI_API_KEY esté configurada en el entorno o en application.properties.";
+            String errorMsg = "ERROR CRÍTICO: La API Key de Gemini está vacía. Verifica GEMINI_API_KEY o application.properties.";
             System.err.println(errorMsg);
             return errorMsg;
         }
 
-        String url = "https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel + ":generateContent?key=" + apiKey.trim();
+        String cleanApiKey = apiKey.replaceAll("[\"'\\s\\r\\n]", "");
+        String cleanModel = geminiModel.replaceAll("[\"'\\s\\r\\n]", "");
+
+        String url = "https://generativelanguage.googleapis.com/v1beta/models/" + cleanModel + ":generateContent?key=" + cleanApiKey;
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
         try {
-            // Construcción del JSON usando ObjectMapper para evitar problemas con saltos de línea o caracteres especiales
             Map<String, Object> part = Map.of("text", prompt);
             Map<String, Object> content = Map.of("parts", List.of(part));
             Map<String, Object> generationConfig = Map.of("temperature", 0.2);
@@ -121,9 +124,13 @@ public class RAGService {
                 return "La respuesta de la API no tuvo el formato esperado o estaba vacía.";
             }
 
+        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            System.err.println("[RAG HTTP ERROR] Código: " + e.getStatusCode());
+            System.err.println("[RAG HTTP BODY] " + e.getResponseBodyAsString());
+            return "Error HTTP al contactar el servicio de IA (" + e.getStatusCode() + "): " + e.getResponseBodyAsString();
         } catch (Exception e) {
             e.printStackTrace();
-            return "Error al contactar el servicio de IA. Revisa la consola para más detalles. Causa: " + e.getMessage();
+            return "Error al contactar el servicio de IA. Causa: " + e.getMessage();
         }
     }
 
