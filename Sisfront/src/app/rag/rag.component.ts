@@ -1,5 +1,5 @@
 import { Component, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-rag',
@@ -62,11 +62,18 @@ export class RagComponent implements AfterViewInit {
         this.loading = false;
         this.scrollToBottom();
       },
-      error: () => {
-        this.messages.push({ 
-          role: 'bot', 
-          text: 'Disculpe, ocurrió un problema al conectar con el servicio de Inteligencia Artificial (RAG).' 
-        });
+      error: (err: HttpErrorResponse) => {
+        if (err.status === 401 || err.status === 403) {
+          this.messages.push({
+            role: 'bot',
+            text: '⚠️ El endpoint del asistente requiere habilitar acceso público en el servidor (Spring Security).'
+          });
+        } else {
+          this.messages.push({ 
+            role: 'bot', 
+            text: '⚠️ Disculpe, ocurrió un problema de conexión con el servidor o la base de datos. Intente nuevamente más tarde.' 
+          });
+        }
         this.loading = false;
         this.scrollToBottom();
       }
