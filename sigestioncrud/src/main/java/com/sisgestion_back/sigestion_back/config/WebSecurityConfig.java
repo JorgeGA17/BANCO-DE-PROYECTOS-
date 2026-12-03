@@ -83,6 +83,7 @@ public class WebSecurityConfig {
                         .requestMatchers(antMatcher("/Presidentes/{presidentepk}")).permitAll()
                         .requestMatchers(antMatcher("/Proyectos")).permitAll()
                         .requestMatchers(antMatcher("/Proyectos/{proyectopk}")).permitAll()
+                        .requestMatchers(antMatcher("/Rag/**")).permitAll()
 
                         // TODO: Cualquier otra solicitud requiere autenticación (JWT u otra autenticación configurada)
                         .anyRequest().authenticated()

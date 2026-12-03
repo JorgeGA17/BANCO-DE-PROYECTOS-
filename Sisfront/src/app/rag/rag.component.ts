@@ -66,7 +66,7 @@ export class RagComponent implements AfterViewInit {
         if (err.status === 401 || err.status === 403) {
           this.messages.push({
             role: 'bot',
-            text: '⚠️ El endpoint del asistente requiere habilitar acceso público en el servidor (Spring Security).'
+            text: '⚠️ El endpoint del asistente requiere habilitar acceso público en el servidor.'
           });
         } else {
           this.messages.push({ 

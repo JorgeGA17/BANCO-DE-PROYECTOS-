@@ -58,10 +58,13 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: '¡Acceso exitoso!',
-            text: 'Serás redirigido en breve.',
-            confirmButtonColor: '#C00000'
+            text: 'Ingresando al sistema...',
+            showConfirmButton: false,
+            timer: 1500,
+            timerProgressBar: true
+          }).then(() => {
+            this.router.navigate(['/home']);
           });
-          this.router.navigate(['/home']);
         },
         error: (error: HttpErrorResponse) => {
           console.error('Error en el login:', error);
@@ -78,6 +81,7 @@ export class LoginComponent implements OnInit {
             icon: 'error',
             title: 'Error de autenticación',
             text: errorMessage,
+            confirmButtonText: 'Intentar de nuevo',
             confirmButtonColor: '#C00000'
           });
         }
