@@ -27,26 +27,21 @@ public class ProyectoRequestDTO {
     @NotBlank(message = "Objetivo General es requerido")
     private String xobjetivoGeneral;
 
-    @NotNull(message = "Calificación de innovacion es requerido")
+    // Solo el ADMIN asigna calificaciones y evaluación (opcionales en POST/PUT; ignoradas si envía SECRETARIO)
     @Positive(message = "La calificación de innovación debe ser un número positivo")
     private Integer xinnovacion;
 
-    @NotNull(message = "Calificación de impacto es requerido")
     @Positive(message = "La calificación de impacto debe ser un número positivo")
     private Integer ximpacto;
 
-    @NotNull(message = "Calificación de sostenibilidad es requerido")
     @Positive(message = "La calificación de sostenibilidad debe ser un número positivo")
     private Integer xsostenibilidad;
 
-    @NotNull(message = "Calificación de replicabilidad es requerido")
     @Positive(message = "La calificación de replicabilidad debe ser un número positivo")
     private Integer xreplicabilidad;
 
-    @NotBlank(message = "Concepto de evaluación es requerido")
     private String xconceptoEval;
 
-    @NotBlank(message = "Descripción de evaluación es requerida")
     private String xdescripEval;
 
     @NotNull(message = "ID de la corte es requerido")
@@ -69,6 +64,6 @@ public class ProyectoRequestDTO {
     @NotEmpty(message = "La lista de etiquetas es requerida")
     private List<Long> etiquetaIds;
 
-    @NotEmpty(message = "La lista de personal es requerida")
+    // Solo el ADMIN asigna el personal (opcional en POST/PUT; ignorado si envía SECRETARIO)
     private List<Long> personalIds;
 }

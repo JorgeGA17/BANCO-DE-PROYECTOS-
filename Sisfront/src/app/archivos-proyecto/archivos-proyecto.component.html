@@ -1,0 +1,132 @@
+<div class="archivo-widget-container">
+  
+  <!-- CABECERA DEL BLOQUE -->
+  <div class="widget-header">
+    <div class="header-title-group">
+      <mat-icon class="header-icon">attach_file</mat-icon>
+      <div>
+        <h4 class="widget-title">Ficha Técnica / Documento Sustentatorio</h4>
+        <p class="widget-subtitle">
+          {{ soloLectura ? 'Documentación oficial adjunta al proyecto' : 'Adjunte la ficha en formato PDF o imagen de evidencia (JPG/PNG)' }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. ARCHIVO ACTUALMENTE ALMACENADO EN EL SERVIDOR -->
+  <div class="current-file-card" *ngIf="archivoActual">
+    <div class="file-info">
+      <div class="file-type-badge" [class.is-image]="esImagen(archivoActual)">
+        <mat-icon>{{ esImagen(archivoActual) ? 'image' : 'picture_as_pdf' }}</mat-icon>
+      </div>
+      <div class="file-meta">
+        <span class="file-status-tag">Archivo registrado</span>
+        <span class="file-name">{{ archivoActual }}</span>
+      </div>
+    </div>
+
+    <div class="file-actions">
+      <a 
+        mat-stroked-button 
+        class="btn-view-file" 
+        [href]="urlDescargaActual" 
+        target="_blank"
+        matTooltip="Abrir o descargar documento">
+        <mat-icon>open_in_new</mat-icon>
+        Visualizar
+      </a>
+
+      <!-- BOTÓN QUE FALTABA -->
+      <button 
+        *ngIf="!soloLectura"
+        mat-stroked-button 
+        type="button"
+        class="btn-delete-file" 
+        [disabled]="isDeleting"
+        (click)="quitarArchivo()"
+        matTooltip="Eliminar archivo del servidor">
+        <mat-icon>delete_outline</mat-icon>
+        {{ isDeleting ? 'Quitando...' : 'Quitar archivo' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- MENSAJE SI ESTÁ EN MODO SOLO LECTURA Y NO HAY ARCHIVO -->
+  <div class="empty-readonly" *ngIf="soloLectura && !archivoActual">
+    <mat-icon>info_outline</mat-icon>
+    <span>Este proyecto aún no cuenta con una ficha técnica adjunta.</span>
+  </div>
+
+  <!-- 2. ZONA DE CARGA (Solo visible si no es soloLectura) -->
+  <ng-container *ngIf="!soloLectura">
+    
+    <!-- Dropzone -->
+    <div 
+      class="dropzone-area" 
+      *ngIf="!selectedFile"
+      [class.is-dragging]="isDragging"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+      (click)="fileInput.click()">
+      
+      <input 
+        #fileInput 
+        type="file" 
+        hidden 
+        accept=".pdf,image/jpeg,image/png" 
+        (change)="onFileSelected($event)" />
+
+      <div class="dropzone-icon-circle">
+        <mat-icon>cloud_upload</mat-icon>
+      </div>
+      <p class="dropzone-main-text">
+        <strong>Haga clic para seleccionar</strong> o arrastre su archivo aquí
+      </p>
+      <p class="dropzone-hint">
+        Formatos aceptados: PDF, JPG, PNG (Máx. 15 MB • Las imágenes se optimizan automáticamente)
+      </p>
+    </div>
+
+    <!-- Vista Previa del Archivo Seleccionado Listo para Subir -->
+    <div class="pending-file-box" *ngIf="selectedFile">
+      <div class="pending-top-row">
+        <div class="file-info">
+          <div class="file-type-badge pending" [class.is-image]="selectedFile.type.startsWith('image/')">
+            <mat-icon>{{ selectedFile.type.startsWith('image/') ? 'image' : 'picture_as_pdf' }}</mat-icon>
+          </div>
+          <div class="file-meta">
+            <span class="file-name">{{ selectedFile.name }}</span>
+            <span class="file-size">
+              Tamaño original: {{ formatBytes(selectedFile.size) }}
+              <span *ngIf="selectedFile.type.startsWith('image/')" class="optimize-badge">
+                • Se optimizará al subir
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <div class="pending-buttons" *ngIf="!isUploading">
+          <button mat-button type="button" class="btn-cancel-file" (click)="cancelarSeleccion()">
+            Cancelar
+          </button>
+          <button mat-raised-button type="button" class="btn-upload-pj" (click)="subirArchivo()">
+            <mat-icon>upload</mat-icon>
+            {{ archivoActual ? 'Reemplazar Archivo' : 'Subir Archivo' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Progreso -->
+      <div class="progress-wrapper" *ngIf="isUploading">
+        <div class="progress-labels">
+          <span>Subiendo y procesando en el servidor...</span>
+          <strong>{{ uploadProgress }}%</strong>
+        </div>
+        <mat-progress-bar mode="determinate" [value]="uploadProgress" color="warn"></mat-progress-bar>
+      </div>
+    </div>
+
+  </ng-container>
+
+</div>

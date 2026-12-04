@@ -144,6 +144,10 @@ color: #16A34A !important;
 color: #D97706 !important;
 }
 
+.icon-crud-publish {
+color: #2563EB !important;
+}
+
 /* ==== ACCIONES DERECHA (AUTH) ==== */
 .header-actions {
 display: flex;

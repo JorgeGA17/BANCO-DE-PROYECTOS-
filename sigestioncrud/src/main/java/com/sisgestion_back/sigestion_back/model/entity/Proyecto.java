@@ -53,6 +53,9 @@ public class Proyecto extends AuditableEntity {
     @Column(name = "x_descrip_eval", columnDefinition = "TEXT")
     private String xdescripEval;
 
+    @Column(name = "b_publicado")
+    private Boolean publicado = false;
+
     @ManyToOne
     @JoinColumn(name = "corte_fk")
     private Corte cortefk;

@@ -9,16 +9,16 @@
           <mat-icon>edit_calendar</mat-icon>
         </div>
         <div class="header-text-group">
-          <mat-card-title class="card-title">Gestión y Edición de Proyectos</mat-card-title>
+          <mat-card-title class="card-title">Gestión, Evaluación y Edición de Proyectos</mat-card-title>
           <mat-card-subtitle class="card-subtitle">
-            Seleccione el proyecto o buena práctica a modificar en el sistema
+            Administre los proyectos registrados, evalúe propuestas pendientes y publique buenas prácticas
           </mat-card-subtitle>
         </div>
       </mat-card-header>
 
       <mat-card-content class="card-body">
         
-        <!-- Toolbar de Búsqueda -->
+        <!-- Toolbar de Búsqueda y Filtro de Estado -->
         <div class="search-toolbar">
           <mat-form-field appearance="outline" class="search-field">
             <mat-label>Buscar por nombre o Corte Superior...</mat-label>
@@ -39,8 +39,17 @@
             </button>
           </mat-form-field>
 
+          <button 
+            mat-stroked-button 
+            [class.btn-filter-active]="soloPendientes"
+            class="btn-filter-pending"
+            (click)="toggleSoloPendientes()">
+            <mat-icon>{{ soloPendientes ? 'check_circle' : 'pending_actions' }}</mat-icon>
+            {{ soloPendientes ? 'Mostrando Pendientes' : 'Solo Pendientes' }}
+          </button>
+
           <div class="results-badge" *ngIf="filteredProyectos()">
-            <span class="badge-label">Total a editar:</span>
+            <span class="badge-label">Total registrados:</span>
             <span class="badge-count">{{ filteredProyectos().length }}</span>
           </div>
         </div>
@@ -53,7 +62,8 @@
                 <th scope="col" class="col-id">ID</th>
                 <th scope="col" class="col-name">Nombre del Proyecto</th>
                 <th scope="col" class="col-corte">Corte Superior (CSJ)</th>
-                <th scope="col" class="col-action">Acción</th>
+                <th scope="col" class="col-pub">Publicación</th>
+                <th scope="col" class="col-action">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -73,23 +83,42 @@
                   </span>
                 </td>
 
+                <td class="col-pub">
+                  <span class="pub-badge" [class.is-published]="proyecto.publicado">
+                    <mat-icon class="pub-icon">{{ proyecto.publicado ? 'public' : 'hourglass_empty' }}</mat-icon>
+                    {{ proyecto.publicado ? 'Publicado' : 'Pendiente' }}
+                  </span>
+                </td>
+
                 <td class="col-action">
-                  <button 
-                    mat-stroked-button 
-                    class="btn-pj-edit" 
-                    (click)="editarProyecto(proyecto.proyectoPk)">
-                    <mat-icon>edit</mat-icon>
-                    Editar
-                  </button>
+                  <div class="action-buttons-group">
+                    <button 
+                      *ngIf="esAdmin && !proyecto.publicado"
+                      mat-raised-button 
+                      class="btn-pj-publish" 
+                      (click)="abrirDialogoPublicar(proyecto)">
+                      <mat-icon>publish</mat-icon>
+                      Evaluar y Publicar
+                    </button>
+
+                    <button 
+                      mat-stroked-button 
+                      class="btn-pj-edit" 
+                      (click)="editarProyecto(proyecto.proyectoPk)">
+                      <mat-icon>edit</mat-icon>
+                      Editar
+                    </button>
+                  </div>
                 </td>
 
               </tr>
 
+              <!-- Estado Vacío -->
               <tr *ngIf="filteredProyectos() && filteredProyectos().length === 0">
-                <td colspan="4" class="empty-state-cell">
+                <td colspan="5" class="empty-state-cell">
                   <mat-icon class="empty-icon">search_off</mat-icon>
-                  <p class="empty-title">No se encontraron proyectos para editar</p>
-                  <p class="empty-subtitle">Verifique el término de búsqueda ingresado.</p>
+                  <p class="empty-title">No se encontraron proyectos</p>
+                  <p class="empty-subtitle">Verifique el término de búsqueda o filtro seleccionado.</p>
                 </td>
               </tr>
             </tbody>
@@ -104,12 +133,27 @@
             
             <div class="mobile-card-top">
               <span class="id-badge">#{{ proyecto.proyectoPk }}</span>
+              <span class="pub-badge" [class.is-published]="proyecto.publicado">
+                {{ proyecto.publicado ? 'Publicado' : 'Pendiente' }}
+              </span>
+            </div>
+
+            <div style="margin-bottom: 6px;">
               <span class="corte-chip">{{ proyecto.nombreCorte }}</span>
             </div>
 
             <h3 class="mobile-project-title">{{ proyecto.xnombreProyecto }}</h3>
 
-            <div class="mobile-card-actions">
+            <div class="mobile-card-actions" style="display: flex; flex-direction: column; gap: 8px;">
+              <button 
+                *ngIf="esAdmin && !proyecto.publicado"
+                mat-raised-button 
+                class="btn-pj-publish full-width-btn" 
+                (click)="abrirDialogoPublicar(proyecto)">
+                <mat-icon>publish</mat-icon>
+                Evaluar y Publicar
+              </button>
+
               <button 
                 mat-raised-button 
                 class="btn-pj-edit full-width-btn" 
@@ -118,6 +162,11 @@
                 Editar Proyecto
               </button>
             </div>
+          </div>
+
+          <div *ngIf="filteredProyectos() && filteredProyectos().length === 0" class="mobile-empty-state">
+            <mat-icon class="empty-icon">search_off</mat-icon>
+            <p class="empty-title">No se encontraron proyectos</p>
           </div>
         </div>
 
@@ -141,7 +190,7 @@
 
           <pagination-template #p="paginationApi" (pageChange)="page=$event">
             <div class="page-counter-info">
-              Mostrando <strong>{{ getStartIndex(p.getCurrent(), p.getLastPage()) }}</strong> - <strong>{{ getLastIndex(p.getCurrent(), p.getLastPage()) }}</strong> de <strong>{{ datas?.length }}</strong>
+              Mostrando <strong>{{ getStartIndex(p.getCurrent(), p.getLastPage()) }}</strong> - <strong>{{ getLastIndex(p.getCurrent(), p.getLastPage()) }}</strong> de <strong>{{ filteredProyectos().length }}</strong>
             </div>
           </pagination-template>
 

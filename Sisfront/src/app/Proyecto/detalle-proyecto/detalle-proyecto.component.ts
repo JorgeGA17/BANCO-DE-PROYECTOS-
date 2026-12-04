@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 
 // Services & Models
 import { ProyectoService } from '../../service/proyecto.service';
+import { ArchivoProyectoService } from '../../service/archivo-proyecto.service';
 import { Proyecto } from '../../models/proyecto';
 
 @Component({
@@ -15,12 +16,13 @@ import { Proyecto } from '../../models/proyecto';
 export class DetalleProyectoComponent implements OnInit {
   proyecto!: Proyecto;
   proyectopk!: number;
-  archivosProyectosPath = 'assets/archivoproyectos/';
-  existePdf: boolean = false;
+  existeArchivoBackend: boolean = false;
+  urlDescargaArchivo: string = '';
 
   constructor(
     private route: ActivatedRoute, 
     private proyectoService: ProyectoService,
+    private archivoService: ArchivoProyectoService,
     private location: Location,
     private http: HttpClient
   ) {}
@@ -30,11 +32,11 @@ export class DetalleProyectoComponent implements OnInit {
       const proyectopkParam = params.get('proyectopk');
       if (proyectopkParam) {
         this.proyectopk = parseInt(proyectopkParam, 10);
+        this.urlDescargaArchivo = this.archivoService.getUrlDescarga(this.proyectopk);
+
         this.proyectoService.getProyectoById(this.proyectopk).subscribe(data => {
           this.proyecto = data;
-          if (this.proyecto && this.proyecto.xnombreProyecto) {
-            this.verificarExistenciaPdf(this.proyecto.xnombreProyecto);
-          }
+          this.verificarExistenciaArchivo();
         });
       } else {
         console.error('El parámetro proyectopk no está presente');
@@ -43,23 +45,17 @@ export class DetalleProyectoComponent implements OnInit {
   }
 
   /**
-   * Verifica de forma silenciosa mediante una petición HEAD si el PDF existe en assets/archivoproyectos/.
+   * Consulta silenciosamente al backend si este proyecto tiene un archivo adjunto en disco.
+   * Usa GET verificando el status 200 para evitar bloqueos por peticiones HEAD o CORS.
    */
-  private verificarExistenciaPdf(nombreProyecto: string): void {
-    this.existePdf = false;
-    const pdfUrl = `${this.archivosProyectosPath}${nombreProyecto}.pdf`;
-
-    this.http.head(pdfUrl, { observe: 'response' }).subscribe({
+  private verificarExistenciaArchivo(): void {
+    this.existeArchivoBackend = false;
+    this.http.get(this.urlDescargaArchivo, { observe: 'response', responseType: 'blob' }).subscribe({
       next: (response) => {
-        const contentType = response.headers.get('content-type');
-        if (response.status === 200 && contentType && contentType.includes('application/pdf')) {
-          this.existePdf = true;
-        } else {
-          this.existePdf = false;
-        }
+        this.existeArchivoBackend = response.status === 200;
       },
       error: () => {
-        this.existePdf = false;
+        this.existeArchivoBackend = false;
       }
     });
   }

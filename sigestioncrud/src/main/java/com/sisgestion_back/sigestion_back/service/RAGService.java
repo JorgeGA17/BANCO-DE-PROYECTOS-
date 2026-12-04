@@ -67,7 +67,7 @@ public class RAGService {
 
         Set<Proyecto> relevantProyectos = new HashSet<>();
         for (String keyword : keywords) {
-            relevantProyectos.addAll(proyectoRepository.searchByKeyword(keyword));
+            relevantProyectos.addAll(proyectoRepository.searchPublishedByKeyword(keyword));
         }
 
         if (relevantProyectos.isEmpty()) {

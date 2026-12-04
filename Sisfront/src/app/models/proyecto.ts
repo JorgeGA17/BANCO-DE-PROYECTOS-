@@ -8,12 +8,14 @@ export class Proyecto {
     ximpacto: number;
     xsostenibilidad: number;
     xreplicabilidad: number;
-    xconcepoEval: string;
+    xconceptoEval: string;
     xdescripEval: string;
+    publicado?: boolean;
+    xnombreArchivo?: string;
     nombreCorte: string;
     nombreEstado: string;
     corteId: number;
-    estadoId:number;
+    estadoId: number;
     especialidadIds: number[];
     jerarquiaIds: number[];
     ejeIds: number[];
@@ -24,5 +26,4 @@ export class Proyecto {
     listaNombresEjes: string[];
     listaNombresEtiquetas: string[];
     listaNombresPersonal: string[];
-
 }

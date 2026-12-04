@@ -12,6 +12,10 @@ import { EtiquetaService } from '../../../service/etiqueta.service';
 import { PersonalService } from '../../../service/personal.service';
 import { CorteService } from '../../../service/corte.service';
 import { EstadoService } from '../../../service/estado.service';
+import { ArchivoProyectoService } from '../../../service/archivo-proyecto.service';
+
+// Components
+import { ArchivosProyectoComponent } from '../../../archivos-proyecto/archivos-proyecto.component';
 
 // Angular Material Modules
 import { MatCardModule } from '@angular/material/card';
@@ -22,6 +26,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-editar-proyecto',
@@ -38,7 +43,8 @@ import { MatDividerModule } from '@angular/material/divider';
     MatChipsModule,
     MatIconModule,
     MatButtonModule,
-    MatDividerModule
+    MatDividerModule,
+    ArchivosProyectoComponent
   ],
   templateUrl: './editar-proyecto.component.html',
   styleUrls: ['./editar-proyecto.component.css']
@@ -46,6 +52,7 @@ import { MatDividerModule } from '@angular/material/divider';
 export class EditarProyectoComponent implements OnInit {
   creacion!: FormGroup;
   id!: number;
+  archivoActual: string | null = null;
 
   // Catálogos
   especialidades: any[] = [];
@@ -60,7 +67,9 @@ export class EditarProyectoComponent implements OnInit {
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
+    private http: HttpClient,
     private proyectoService: ProyectoService,
+    private archivoService: ArchivoProyectoService,
     private especialidadService: EspecialidadService,
     private jerarquiaService: JerarquiaService,
     private ejeService: EjeService,
@@ -115,6 +124,33 @@ export class EditarProyectoComponent implements OnInit {
         etiquetaIds: p.etiquetaIds || [],
         personalIds: p.personalIds || []
       });
+
+      // Detectar si el proyecto ya tiene un archivo guardado en el disco del backend
+      this.verificarArchivoExistente(p);
+    });
+  }
+
+  /**
+   * Verifica si existe un archivo en el backend para mostrarlo en el widget
+   */
+  private verificarArchivoExistente(proyecto: any): void {
+    if (proyecto.xnombreArchivo) {
+      this.archivoActual = proyecto.xnombreArchivo;
+      return;
+    }
+
+    const url = this.archivoService.getUrlDescarga(this.id);
+    this.http.head(url, { observe: 'response' }).subscribe({
+      next: (res) => {
+        if (res.status === 200) {
+          const contentType = res.headers.get('content-type') || '';
+          const ext = contentType.includes('image') ? 'jpg' : 'pdf';
+          this.archivoActual = `proyecto_${this.id}.${ext}`;
+        }
+      },
+      error: () => {
+        this.archivoActual = null;
+      }
     });
   }
 

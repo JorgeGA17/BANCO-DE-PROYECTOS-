@@ -15,6 +15,7 @@ import { authGuard } from './guards/auth.guard';
 import { CreacionComponent } from './Proyecto/creacion/creacion.component';
 import { EditarComponent } from './Proyecto/editar/editar.component';
 import { EditarProyectoComponent } from './Proyecto/editar/editar-proyecto/editar-proyecto.component';
+import { PublicarComponent } from './Proyecto/publicar/publicar.component';
 import { loginGuard } from './guards/login.guard';
 
 const routes: Routes = [
@@ -36,9 +37,10 @@ const routes: Routes = [
   { path: 'detalle-proyecto/:proyectopk', component: DetalleProyectoComponent },
 
   // ===== RUTAS PRIVADAS (CRUD) =====
-  { path: 'creacion', component: CreacionComponent, canActivate: [authGuard] },
-  { path: 'editar', component: EditarComponent, canActivate: [authGuard] },
-  { path: 'editar-proyecto/:proyectopk', component: EditarProyectoComponent, canActivate: [authGuard] },
+  { path: 'creacion', component: CreacionComponent, canActivate: [authGuard], data: { roles: ['ADMIN', 'SECRETARIO'] } },
+  { path: 'editar', component: EditarComponent, canActivate: [authGuard], data: { roles: ['ADMIN', 'SECRETARIO'] } },
+  { path: 'editar-proyecto/:proyectopk', component: EditarProyectoComponent, canActivate: [authGuard], data: { roles: ['ADMIN', 'SECRETARIO'] } },
+  { path: 'publicar', component: PublicarComponent, canActivate: [authGuard], data: { roles: ['ADMIN'] } },
 
 
 

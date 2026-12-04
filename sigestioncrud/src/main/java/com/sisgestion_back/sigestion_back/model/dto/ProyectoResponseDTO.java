@@ -23,6 +23,7 @@ public class ProyectoResponseDTO {
     private Integer npeso;
     private String xconceptoEval;
     private String xdescripEval;
+    private Boolean publicado;
 
     // Campos para relaciones ManyToOne
     private Long corteId;

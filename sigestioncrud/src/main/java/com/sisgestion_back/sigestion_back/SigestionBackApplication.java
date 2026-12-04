@@ -20,7 +20,7 @@ public class SigestionBackApplication {
 				// Permite cualquier origen (frontend) que haga peticiones
 				registry.addMapping("/**") // Aplica a todas las rutas de la API
 						.allowedOrigins("http://localhost:4200") // El dominio de tu frontend
-						.allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Los métodos permitidos
+						.allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS") // Los métodos permitidos
 						.allowedHeaders("*") // Permite todas las cabeceras
 						.allowCredentials(true);
 			}

@@ -50,18 +50,24 @@
             <span>Búsqueda Avanzada</span>
           </a>
 
-          <!-- Sección Privada CRUD solo si logueado -->
-          <mat-divider *ngIf="authService.isLoggedIn()"></mat-divider>
-          <div class="menu-header-label admin-label" *ngIf="authService.isLoggedIn()">Gestión de Proyectos</div>
+          <!-- Sección Privada CRUD según rol -->
+          <ng-container *ngIf="authService.hasAnyRole(['ADMIN', 'SECRETARIO'])">
+            <mat-divider></mat-divider>
+            <div class="menu-header-label admin-label">Gestión de Proyectos</div>
 
-          <a mat-menu-item *ngIf="authService.isLoggedIn()" routerLink="/creacion">
-            <mat-icon class="icon-crud-create">add_circle</mat-icon>
-            <span>Crear Proyecto</span>
-          </a>
-          <a mat-menu-item *ngIf="authService.isLoggedIn()" routerLink="/editar">
-            <mat-icon class="icon-crud-edit">edit_note</mat-icon>
-            <span>Editar Proyecto</span>
-          </a>
+            <a mat-menu-item routerLink="/creacion">
+              <mat-icon class="icon-crud-create">add_circle</mat-icon>
+              <span>Crear Proyecto</span>
+            </a>
+            <a mat-menu-item routerLink="/editar">
+              <mat-icon class="icon-crud-edit">edit_note</mat-icon>
+              <span>Editar Proyecto</span>
+            </a>
+            <a mat-menu-item *ngIf="authService.hasAnyRole(['ADMIN'])" routerLink="/publicar">
+              <mat-icon class="icon-crud-publish">publish</mat-icon>
+              <span>Publicar Proyecto</span>
+            </a>
+          </ng-container>
         </mat-menu>
 
         <!-- Estadística -->
@@ -136,7 +142,7 @@
         <span>Búsqueda Avanzada</span>
       </a>
 
-      <ng-container *ngIf="authService.isLoggedIn()">
+      <ng-container *ngIf="authService.hasAnyRole(['ADMIN', 'SECRETARIO'])">
         <div class="mobile-section-header admin-label">Gestión de Proyectos</div>
         <a routerLink="/creacion" (click)="closeMobileMenu()" class="mobile-nav-item sub-item admin-item">
           <mat-icon>add_circle</mat-icon>
@@ -145,6 +151,10 @@
         <a routerLink="/editar" (click)="closeMobileMenu()" class="mobile-nav-item sub-item admin-item">
           <mat-icon>edit_note</mat-icon>
           <span>Editar Proyecto</span>
+        </a>
+        <a *ngIf="authService.hasAnyRole(['ADMIN'])" routerLink="/publicar" (click)="closeMobileMenu()" class="mobile-nav-item sub-item admin-item">
+          <mat-icon>publish</mat-icon>
+          <span>Publicar Proyecto</span>
         </a>
       </ng-container>
 

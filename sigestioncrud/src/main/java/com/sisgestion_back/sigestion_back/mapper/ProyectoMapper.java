@@ -62,6 +62,7 @@ public class ProyectoMapper {
 
     public ProyectoResponseDTO convertToDTO(Proyecto proyecto) {
         ProyectoResponseDTO proyectoResponseDTO = modelMapper.map(proyecto, ProyectoResponseDTO.class);
+        proyectoResponseDTO.setPublicado(Boolean.TRUE.equals(proyecto.getPublicado()));
 
         // Mapeo para relaciones ManyToOne (Corte y Estado)
         if (proyecto.getCortefk() != null) {

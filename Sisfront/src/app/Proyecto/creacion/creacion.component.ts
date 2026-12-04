@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { HttpEventType } from '@angular/common/http';
 import { ProyectoService } from '../../service/proyecto.service';
 import { CorteService } from '../../service/corte.service';
 import { EstadoService } from '../../service/estado.service';
@@ -8,7 +9,7 @@ import { EspecialidadService } from '../../service/especialidad.service';
 import { JerarquiaService } from '../../service/jerarquia.service';
 import { EjeService } from '../../service/eje.service';
 import { EtiquetaService } from '../../service/etiqueta.service';
-import { PersonalService } from '../../service/personal.service';
+import { ArchivoProyectoService } from '../../service/archivo-proyecto.service';
 import { forkJoin } from 'rxjs';
 import Swal from 'sweetalert2';
 
@@ -26,7 +27,12 @@ export class CreacionComponent implements OnInit {
   jerarquias: any[] = [];
   ejes: any[] = [];
   etiquetas: any[] = [];
-  personal: any[] = [];
+
+  archivoSeleccionado: File | null = null;
+  isSaving = false;
+
+  private readonly allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
+  private readonly maxFileSizeMB = 15;
 
   constructor(
     private fb: FormBuilder,
@@ -38,26 +44,21 @@ export class CreacionComponent implements OnInit {
     private jerarquiasService: JerarquiaService,
     private ejesService: EjeService,
     private etiquetasService: EtiquetaService,
-    private personalService: PersonalService
+    private archivoService: ArchivoProyectoService
   ) {
     this.creacion = this.fb.group({
       xnombreProyecto: ['', Validators.required],
       xproblematica: ['', Validators.required],
       xresumen: ['', Validators.required],
       xobjetivoGeneral: ['', Validators.required],
-      xinnovacion: ['', Validators.required],
-      ximpacto: ['', Validators.required],
-      xsostenibilidad: ['', Validators.required],
-      xreplicabilidad: ['', Validators.required],
-      xconceptoEval: ['', Validators.required],
-      xdescripEval: ['', Validators.required],
+      xconceptoEval: [''],
+      xdescripEval: [''],
       corteId: [null, Validators.required],
       estadoId: [null, Validators.required],
       especialidadIds: [[]],
       jerarquiaIds: [[]],
       ejeIds: [[]],
-      etiquetaIds: [[]],
-      personalIds: [[]]
+      etiquetaIds: [[]]
     });
   }
 
@@ -68,8 +69,7 @@ export class CreacionComponent implements OnInit {
       especialidades: this.especialidadesService.getAllEspecialidades(),
       jerarquias: this.jerarquiasService.getAllJerarquias(),
       ejes: this.ejesService.getAllEjes(),
-      etiquetas: this.etiquetasService.getAllEtiquetas(),
-      personal: this.personalService.getAllPersonas()
+      etiquetas: this.etiquetasService.getAllEtiquetas()
     }).subscribe(
       (data) => {
         this.cortes = data.cortes;
@@ -78,7 +78,6 @@ export class CreacionComponent implements OnInit {
         this.jerarquias = data.jerarquias;
         this.ejes = data.ejes;
         this.etiquetas = data.etiquetas;
-        this.personal = data.personal;
       },
       (error) => {
         console.error('Error al cargar datos:', error);
@@ -86,61 +85,38 @@ export class CreacionComponent implements OnInit {
     );
   }
 
-  // --- MÉTODOS DE SELECCIÓN REPLICADOS DE TU CÓDIGO ---
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      input.value = '';
 
-  onEspecialidadSelect(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const selectedId = parseInt(target.value, 10);
-    const control = this.creacion.get('especialidadIds');
+      if (!this.allowedTypes.includes(file.type)) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Formato no permitido',
+          text: 'Seleccione únicamente archivos PDF o imágenes (JPG, PNG).',
+          confirmButtonColor: '#C00000'
+        });
+        return;
+      }
 
-    if (selectedId && control && !control.value.includes(selectedId)) {
-      const updatedArray = [...control.value, selectedId];
-      control.setValue(updatedArray);
+      if (file.size / (1024 * 1024) > this.maxFileSizeMB) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Archivo muy pesado',
+          text: `El archivo supera el límite máximo de ${this.maxFileSizeMB} MB.`,
+          confirmButtonColor: '#C00000'
+        });
+        return;
+      }
+
+      this.archivoSeleccionado = file;
     }
   }
 
-  onJerarquiaSelect(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const selectedId = parseInt(target.value, 10);
-    const control = this.creacion.get('jerarquiaIds');
-
-    if (selectedId && control && !control.value.includes(selectedId)) {
-      const updatedArray = [...control.value, selectedId];
-      control.setValue(updatedArray);
-    }
-  }
-
-  onEjeSelect(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const selectedId = parseInt(target.value, 10);
-    const control = this.creacion.get('ejeIds');
-
-    if (selectedId && control && !control.value.includes(selectedId)) {
-      const updatedArray = [...control.value, selectedId];
-      control.setValue(updatedArray);
-    }
-  }
-
-  onEtiquetaSelect(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const selectedId = parseInt(target.value, 10);
-    const control = this.creacion.get('etiquetaIds');
-
-    if (selectedId && control && !control.value.includes(selectedId)) {
-      const updatedArray = [...control.value, selectedId];
-      control.setValue(updatedArray);
-    }
-  }
-
-  onPersonalSelect(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const selectedId = parseInt(target.value, 10);
-    const control = this.creacion.get('personalIds');
-
-    if (selectedId && control && !control.value.includes(selectedId)) {
-      const updatedArray = [...control.value, selectedId];
-      control.setValue(updatedArray);
-    }
+  quitarArchivoSeleccionado(): void {
+    this.archivoSeleccionado = null;
   }
 
   removeSeleccionado(arrayName: string, id: number): void {
@@ -150,9 +126,6 @@ export class CreacionComponent implements OnInit {
       control.setValue(updatedArray);
     }
   }
-
-  // --- MÉTODOS DE BÚSQUEDA DE NOMBRE ---
-  // Estos métodos se mantienen porque son la forma correcta de buscar un nombre por ID.
 
   getNombreEspecialidad(id: number): string {
     const item = this.especialidades.find(i => i.especialidadPk === id);
@@ -174,45 +147,77 @@ export class CreacionComponent implements OnInit {
     return item ? item.xnombre : '';
   }
 
-  getNombrePersonal(id: number): string {
-    const item = this.personal.find(i => i.personalPk === id);
-    return item ? `${item.xnombre} ${item.xapellido}` : '';
-  }
+  onSubmit(): void {
+    if (!this.creacion.valid) {
+      Swal.fire({
+        title: 'Atención',
+        text: 'El formulario no es válido. Por favor, revise los campos.',
+        icon: 'warning',
+        confirmButtonColor: '#C00000'
+      });
+      return;
+    }
 
-onSubmit(): void {
-  if (this.creacion.valid) {
+    this.isSaving = true;
     const proyectoData = this.creacion.value;
 
-    this.proyectoService.createProyecto(proyectoData).subscribe(
-      (response) => {
-        // Muestra el Swal de éxito
-        Swal.fire({
-          title: '¡Éxito!',
-          text: 'El proyecto ha sido creado correctamente.',
-          icon: 'success',
-          confirmButtonText: 'Aceptar'
-        }).then(() => {
-          // Redirige después de que el usuario haga clic en "Aceptar"
-          this.router.navigate(['/lista-proyectos']);
-        });
+    this.proyectoService.createProyecto(proyectoData).subscribe({
+      next: (createdProyecto) => {
+        const nuevoId = createdProyecto?.proyectoPk;
+
+        if (this.archivoSeleccionado && nuevoId) {
+          this.archivoService.subirArchivoProyecto(nuevoId, this.archivoSeleccionado).subscribe({
+            next: (event) => {
+              if (event.type === HttpEventType.Response) {
+                this.isSaving = false;
+                Swal.fire({
+                  title: '¡Éxito!',
+                  text: 'El proyecto y su documento adjunto se registraron correctamente.',
+                  icon: 'success',
+                  confirmButtonText: 'Aceptar',
+                  confirmButtonColor: '#C00000'
+                }).then(() => {
+                  this.router.navigate(['/lista-proyectos']);
+                });
+              }
+            },
+            error: () => {
+              this.isSaving = false;
+              Swal.fire({
+                title: 'Proyecto creado con advertencia',
+                text: 'El proyecto se registró, pero no se pudo subir el archivo adjunto. Puede intentarlo desde Editar Proyecto.',
+                icon: 'warning',
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#C00000'
+              }).then(() => {
+                this.router.navigate(['/lista-proyectos']);
+              });
+            }
+          });
+        } else {
+          this.isSaving = false;
+          Swal.fire({
+            title: '¡Éxito!',
+            text: 'El proyecto ha sido creado correctamente.',
+            icon: 'success',
+            confirmButtonText: 'Aceptar',
+            confirmButtonColor: '#C00000'
+          }).then(() => {
+            this.router.navigate(['/lista-proyectos']);
+          });
+        }
       },
-      (error) => {
-        // Muestra un Swal de error si algo sale mal
+      error: (error) => {
+        this.isSaving = false;
         console.error('Error al crear el proyecto', error);
         Swal.fire({
           title: 'Error',
           text: 'Hubo un problema al crear el proyecto.',
           icon: 'error',
-          confirmButtonText: 'Cerrar'
+          confirmButtonText: 'Cerrar',
+          confirmButtonColor: '#C00000'
         });
       }
-    );
-  } else {
-    Swal.fire({
-      title: 'Atención',
-      text: 'El formulario no es válido. Por favor, revise los campos.',
-      icon: 'warning'
     });
   }
-}
 }

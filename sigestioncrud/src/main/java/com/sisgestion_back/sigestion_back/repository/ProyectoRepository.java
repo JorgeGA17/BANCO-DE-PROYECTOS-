@@ -11,9 +11,18 @@ import java.util.List;
 @Repository
 public interface ProyectoRepository extends JpaRepository<Proyecto,Long> {
 
+    List<Proyecto> findByPublicadoTrue();
+
+    List<Proyecto> findByPublicadoFalseOrPublicadoIsNull();
+
     @Query("SELECT p FROM Proyecto p WHERE " +
             "LOWER(p.xnombreProyecto) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
             "LOWER(p.xresumen) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<Proyecto> searchByKeyword(@Param("keyword") String keyword);
+
+    @Query("SELECT p FROM Proyecto p WHERE p.publicado = true AND (" +
+            "LOWER(p.xnombreProyecto) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+            "LOWER(p.xresumen) LIKE LOWER(CONCAT('%', :keyword, '%')))")
+    List<Proyecto> searchPublishedByKeyword(@Param("keyword") String keyword);
 
 }

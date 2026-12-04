@@ -161,23 +161,23 @@
           </div>
         </div>
 
-        <!-- Sección: Descarga Ficha Técnica (Solo visible si el PDF existe en assets/archivoproyectos/) -->
-        <div class="document-section" *ngIf="existePdf">
+        <!-- Sección: Descarga Ficha Técnica / Evidencia (Desde el servidor Spring Boot) -->
+        <div class="document-section" *ngIf="existeArchivoBackend">
           <div class="download-card">
             <div class="download-info">
               <mat-icon class="pdf-icon">picture_as_pdf</mat-icon>
               <div>
-                <h4 class="download-title">Ficha Técnica Oficial (PDF)</h4>
-                <p class="download-subtitle">Descargue el documento sustentatorio completo del proyecto</p>
+                <h4 class="download-title">Ficha Técnica / Documento Sustentatorio</h4>
+                <p class="download-subtitle">Visualice o descargue el documento sustentatorio oficial del proyecto</p>
               </div>
             </div>
             <a 
               mat-stroked-button 
               class="btn-download" 
-              [href]="archivosProyectosPath + proyecto.xnombreProyecto + '.pdf'" 
+              [href]="urlDescargaArchivo" 
               target="_blank">
-              <mat-icon>download</mat-icon>
-              Descargar Ficha
+              <mat-icon>open_in_new</mat-icon>
+              Ver / Descargar Ficha
             </a>
           </div>
         </div>

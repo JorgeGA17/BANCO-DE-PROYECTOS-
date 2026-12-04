@@ -187,34 +187,51 @@
 
           <mat-divider class="section-divider"></mat-divider>
 
-          <!-- SECCIÓN 3: ASIGNACIÓN DE PERSONAL TÉCNICO -->
+          <!-- SECCIÓN 3: FICHA TÉCNICA / EVIDENCIA OPCIONAL -->
           <div class="form-section">
             <div class="section-title-wrapper">
-              <mat-icon class="section-icon">groups</mat-icon>
-              <h3 class="section-title">Equipo y Personal Responsable</h3>
+              <mat-icon class="section-icon">attach_file</mat-icon>
+              <h3 class="section-title">Ficha Técnica o Evidencia (Opcional)</h3>
             </div>
 
-            <div class="form-grid">
-              <!-- Personal Asignado (Multi-Select con Chips) -->
-              <mat-form-field appearance="outline" class="col-span-full">
-                <mat-label>Personal Asignado al Proyecto</mat-label>
-                <mat-select formControlName="personalIds" multiple placeholder="Seleccione a los integrantes del equipo...">
-                  <mat-select-trigger>
-                    <mat-chip-grid #chipGridPer>
-                      <mat-chip-row *ngFor="let id of creacion.get('personalIds')?.value" (removed)="removeSeleccionado('personalIds', id)">
-                        <mat-icon class="chip-avatar-icon">person</mat-icon>
-                        {{ getNombrePersonal(id) }}
-                        <button matChipRemove aria-label="Remover persona">
-                          <mat-icon>cancel</mat-icon>
-                        </button>
-                      </mat-chip-row>
-                    </mat-chip-grid>
-                  </mat-select-trigger>
-                  <mat-option *ngFor="let p of personal" [value]="p.personalPk">
-                    {{ p.xnombre }} {{ p.xapellido }}
-                  </mat-option>
-                </mat-select>
-              </mat-form-field>
+            <!-- Dropzone de selección previa -->
+            <div 
+              *ngIf="!archivoSeleccionado"
+              (click)="fileInput.click()"
+              style="border: 2px dashed #D1D5DB; border-radius: 8px; background-color: #FAFAFA; padding: 24px; text-align: center; cursor: pointer;">
+              <input 
+                #fileInput 
+                type="file" 
+                hidden 
+                accept=".pdf,image/jpeg,image/png" 
+                (change)="onFileSelected($event)" />
+              <mat-icon style="font-size: 32px; width: 32px; height: 32px; color: #C00000;">cloud_upload</mat-icon>
+              <p style="margin: 8px 0 4px 0; font-size: 0.9rem; color: #374151;">
+                <strong style="color: #C00000;">Haga clic para adjuntar</strong> la ficha técnica (PDF) o imagen de evidencia (JPG/PNG)
+              </p>
+              <p style="margin: 0; font-size: 0.775rem; color: #6B7280;">
+                Máximo 15 MB • Se subirá automáticamente al registrar el proyecto
+              </p>
+            </div>
+
+            <!-- Vista previa del archivo seleccionado -->
+            <div 
+              *ngIf="archivoSeleccionado"
+              style="display: flex; justify-content: space-between; align-items: center; border: 1px solid #E5E7EB; border-left: 4px solid #16A34A; background-color: #F0FDF4; border-radius: 6px; padding: 12px 16px; gap: 12px; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <mat-icon style="color: #15803D;">
+                  {{ archivoSeleccionado.type.startsWith('image/') ? 'image' : 'picture_as_pdf' }}
+                </mat-icon>
+                <div>
+                  <div style="font-weight: 600; font-size: 0.875rem; color: #111827;">{{ archivoSeleccionado.name }}</div>
+                  <div style="font-size: 0.775rem; color: #4B5563;">Listo para subirse al guardar el proyecto</div>
+                </div>
+              </div>
+
+              <button mat-button type="button" style="color: #B91C1C; font-weight: 600;" (click)="quitarArchivoSeleccionado()" [disabled]="isSaving">
+                <mat-icon>close</mat-icon>
+                Quitar archivo
+              </button>
             </div>
           </div>
 
@@ -224,7 +241,8 @@
               type="button" 
               mat-button 
               class="btn-cancel" 
-              [routerLink]="['/lista-proyectos']">
+              [routerLink]="['/lista-proyectos']"
+              [disabled]="isSaving">
               Cancelar
             </button>
 
@@ -232,9 +250,9 @@
               type="submit" 
               mat-raised-button 
               class="btn-pj-primary" 
-              [disabled]="!creacion.valid">
+              [disabled]="!creacion.valid || isSaving">
               <mat-icon>save</mat-icon>
-              Guardar Proyecto
+              {{ isSaving ? 'Guardando proyecto...' : 'Guardar Proyecto' }}
             </button>
           </div>
 
