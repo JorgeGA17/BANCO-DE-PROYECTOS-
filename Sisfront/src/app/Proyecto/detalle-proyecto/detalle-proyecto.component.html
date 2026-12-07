@@ -117,8 +117,25 @@
           </div>
         </div>
 
-        <!-- Sección: Evaluaciones Cualitativas -->
-        <div class="evaluations-section" *ngIf="proyecto.xinnovacion || proyecto.ximpacto || proyecto.xreplicabilidad || proyecto.xsostenibilidad">
+        <!-- Sección: Equipo / Proponentes (Visible para Público General, Secretario y Admin) -->
+        <div class="team-section" *ngIf="proyecto.listaNombresPersonal?.length">
+          <h2 class="section-title">
+            <mat-icon>groups</mat-icon>
+            Equipo / Proponentes del Proyecto
+          </h2>
+
+          <div class="team-grid">
+            <div class="member-card" *ngFor="let persona of proyecto.listaNombresPersonal">
+              <div class="member-avatar">
+                <mat-icon>person</mat-icon>
+              </div>
+              <span class="member-fullname">{{ persona }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sección: Evaluaciones Cualitativas y Cuantitativas -->
+        <div class="evaluations-section" *ngIf="proyecto.xinnovacion != null || proyecto.ximpacto != null || proyecto.xreplicabilidad != null || proyecto.xsostenibilidad != null">
           <h2 class="section-title">
             <mat-icon>fact_check</mat-icon>
             Evaluación Técnica del Proyecto
@@ -126,7 +143,7 @@
 
           <div class="evaluations-grid">
             
-            <div class="eval-card" *ngIf="proyecto.xinnovacion">
+            <div class="eval-card" *ngIf="proyecto.xinnovacion != null">
               <div class="eval-header">
                 <mat-icon class="eval-icon">lightbulb</mat-icon>
                 <span>Innovación</span>
@@ -134,7 +151,7 @@
               <p class="eval-text">{{ proyecto.xinnovacion }}</p>
             </div>
 
-            <div class="eval-card" *ngIf="proyecto.ximpacto">
+            <div class="eval-card" *ngIf="proyecto.ximpacto != null">
               <div class="eval-header">
                 <mat-icon class="eval-icon">insights</mat-icon>
                 <span>Impacto</span>
@@ -142,7 +159,7 @@
               <p class="eval-text">{{ proyecto.ximpacto }}</p>
             </div>
 
-            <div class="eval-card" *ngIf="proyecto.xreplicabilidad">
+            <div class="eval-card" *ngIf="proyecto.xreplicabilidad != null">
               <div class="eval-header">
                 <mat-icon class="eval-icon">content_copy</mat-icon>
                 <span>Replicabilidad</span>
@@ -150,7 +167,7 @@
               <p class="eval-text">{{ proyecto.xreplicabilidad }}</p>
             </div>
 
-            <div class="eval-card" *ngIf="proyecto.xsostenibilidad">
+            <div class="eval-card" *ngIf="proyecto.xsostenibilidad != null">
               <div class="eval-header">
                 <mat-icon class="eval-icon">eco</mat-icon>
                 <span>Sostenibilidad</span>
@@ -158,6 +175,29 @@
               <p class="eval-text">{{ proyecto.xsostenibilidad }}</p>
             </div>
 
+          </div>
+        </div>
+
+        <!-- Sección Exclusiva ADMIN: Concepto y Descripción de Evaluación -->
+        <div class="admin-evaluation-section" *ngIf="esAdmin && (proyecto.xconceptoEval || $any(proyecto).xconcepoEval || proyecto.xdescripEval)">
+          <div class="admin-section-header">
+            <h2 class="section-title">
+              <mat-icon>admin_panel_settings</mat-icon>
+              Dictamen de Evaluación Institucional
+            </h2>
+            <span class="admin-only-badge">Solo Administrador</span>
+          </div>
+
+          <div class="admin-eval-box">
+            <div class="admin-eval-item" *ngIf="proyecto.xconceptoEval || $any(proyecto).xconcepoEval">
+              <span class="admin-eval-label">Concepto de Evaluación:</span>
+              <p class="admin-eval-value concept-highlight">{{ proyecto.xconceptoEval || $any(proyecto).xconcepoEval }}</p>
+            </div>
+
+            <div class="admin-eval-item" *ngIf="proyecto.xdescripEval">
+              <span class="admin-eval-label">Descripción / Sustento de Evaluación:</span>
+              <p class="admin-eval-value text-justify">{{ proyecto.xdescripEval }}</p>
+            </div>
           </div>
         </div>
 

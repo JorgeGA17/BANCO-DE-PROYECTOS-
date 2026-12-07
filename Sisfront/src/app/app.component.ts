@@ -1,6 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { AuthService } from './service/auth.service';
+
+declare let gtag: Function;
 
 @Component({
   selector: 'app-root',
@@ -17,7 +20,18 @@ export class AppComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Escuchar eventos de navegación si se requiere cerrar menús
+    // Envía cada cambio de ruta en Angular hacia Google Analytics / Tag Manager
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => {
+        if (typeof gtag === 'function') {
+          gtag('event', 'page_view', {
+            page_title: `Sisgestion - ${event.urlAfterRedirects}`,
+            page_path: event.urlAfterRedirects,
+            page_location: window.location.href
+          });
+        }
+      });
   }
 
   /**

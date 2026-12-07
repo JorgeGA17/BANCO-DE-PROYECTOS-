@@ -265,6 +265,118 @@ color: #0369A1;
 border-color: #BAE6FD;
 }
 
+/* Equipo / Proponentes (Público, Secretario y Admin) */
+.team-section, .admin-evaluation-section {
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+
+.team-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+gap: 12px;
+}
+
+.member-card {
+display: flex;
+align-items: center;
+gap: 10px;
+background-color: #FAFAFA;
+border: 1px solid #E5E7EB;
+border-left: 3px solid #C00000;
+border-radius: 6px;
+padding: 10px 14px;
+}
+
+.member-avatar {
+width: 32px;
+height: 32px;
+border-radius: 50%;
+background-color: rgba(192, 0, 0, 0.08);
+color: #C00000;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+}
+
+.member-avatar mat-icon {
+font-size: 18px;
+width: 18px;
+height: 18px;
+}
+
+.member-fullname {
+font-size: 0.85rem;
+font-weight: 600;
+color: #1F2937;
+}
+
+/* Sección Exclusiva ADMIN */
+.admin-section-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 8px;
+border-bottom: 1px solid #F3F4F6;
+padding-bottom: 6px;
+}
+
+.admin-section-header .section-title {
+border-bottom: none;
+padding-bottom: 0;
+}
+
+.admin-only-badge {
+background-color: #FEF2F2;
+color: #991B1B;
+border: 1px solid #FECACA;
+font-size: 0.725rem;
+font-weight: 700;
+padding: 2px 8px;
+border-radius: 4px;
+text-transform: uppercase;
+letter-spacing: 0.3px;
+}
+
+.admin-eval-box {
+background-color: #FFFBEB;
+border: 1px solid #FDE68A;
+border-left: 4px solid #D97706;
+border-radius: 6px;
+padding: 16px;
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+
+.admin-eval-item {
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+
+.admin-eval-label {
+font-size: 0.8rem;
+font-weight: 700;
+color: #92400E;
+text-transform: uppercase;
+}
+
+.admin-eval-value {
+font-size: 0.875rem;
+color: #1F2937;
+margin: 0;
+line-height: 1.55;
+}
+
+.concept-highlight {
+font-weight: 700;
+color: #111827;
+}
+
 /* Evaluaciones Técnicas Minimalistas */
 .evaluations-grid {
 display: grid;

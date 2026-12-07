@@ -18,6 +18,7 @@ export class DetalleProyectoComponent implements OnInit {
   proyectopk!: number;
   existeArchivoBackend: boolean = false;
   urlDescargaArchivo: string = '';
+  esAdmin: boolean = false;
 
   constructor(
     private route: ActivatedRoute, 
@@ -28,6 +29,7 @@ export class DetalleProyectoComponent implements OnInit {
   ) {}
   
   ngOnInit(): void {
+    this.verificarRolAdmin();
     this.route.paramMap.subscribe(params => {
       const proyectopkParam = params.get('proyectopk');
       if (proyectopkParam) {
@@ -42,6 +44,42 @@ export class DetalleProyectoComponent implements OnInit {
         console.error('El parámetro proyectopk no está presente');
       }
     });
+  }
+
+  private verificarRolAdmin(): void {
+    // Revisar todas las claves posibles en localStorage y sessionStorage
+    const allStorageValues: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key) allStorageValues.push(localStorage.getItem(key) || '');
+    }
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const key = sessionStorage.key(i);
+      if (key) allStorageValues.push(sessionStorage.getItem(key) || '');
+    }
+
+    for (const val of allStorageValues) {
+      if (!val) continue;
+      // 1. Si es un JWT (tiene 3 partes separadas por punto)
+      if (val.split('.').length === 3) {
+        try {
+          const base64Url = val.split('.')[1];
+          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+          const payload = JSON.parse(atob(base64));
+          if (JSON.stringify(payload).toUpperCase().includes('ADMIN')) {
+            this.esAdmin = true;
+            return;
+          }
+        } catch {}
+      }
+      // 2. Si está guardado como texto plano o JSON de usuario
+      if (val.toUpperCase().includes('ADMIN')) {
+        this.esAdmin = true;
+        return;
+      }
+    }
+
+    this.esAdmin = false;
   }
 
   /**
